@@ -31,12 +31,22 @@
   "options": {
     "step": {
       "init": {
-        "title": "Weekly screen-time budget",
-        "description": "Enter your shared family budget in minutes. Leave the field empty to calculate percentages alone.",
+        "title": "Choose a vocabulary collection",
         "data": {
-          "weekly_budget_minutes": "Family budget in minutes"
+          "collection": "Vocabulary collection"
+        }
+      },
+      "daily_limit": {
+        "title": "Daily maximum",
+        "description": "Set the daily maximum for {collection}. Clear the field to use the phase6 recommendation.",
+        "data": {
+          "limit": "Maximum cards per day"
         }
       }
+    },
+    "abort": {
+      "no_collections": "Load your phase6 vocabulary collections before setting a daily maximum.",
+      "collection_unavailable": "This vocabulary collection is unavailable."
     }
   },
   "entity": {
@@ -72,10 +82,7 @@
         "name": "Learning time last week"
       },
       "screen_share": {
-        "name": "Screen time share"
-      },
-      "screen_minutes": {
-        "name": "Screen time allocation"
+        "name": "Learning share"
       }
     }
   }

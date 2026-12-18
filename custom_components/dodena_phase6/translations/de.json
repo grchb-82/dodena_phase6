@@ -31,12 +31,22 @@
   "options": {
     "step": {
       "init": {
-        "title": "Wöchentliches Bildschirmzeitbudget",
-        "description": "Gib das gemeinsame Familienbudget in Minuten ein. Für die reine Prozentverteilung kannst du das Feld leer lassen.",
+        "title": "Vokabelsammlung wählen",
         "data": {
-          "weekly_budget_minutes": "Familienbudget in Minuten"
+          "collection": "Vokabelsammlung"
+        }
+      },
+      "daily_limit": {
+        "title": "Tagesmaximum",
+        "description": "Lege das Tagesmaximum für {collection} fest. Ein leeres Feld übernimmt die Empfehlung von phase6.",
+        "data": {
+          "limit": "Maximale Vokabeln pro Tag"
         }
       }
+    },
+    "abort": {
+      "no_collections": "Lade zuerst deine phase6-Vokabelsammlungen, um ein Tagesmaximum festzulegen.",
+      "collection_unavailable": "Diese Vokabelsammlung ist nicht verfügbar."
     }
   },
   "entity": {
@@ -72,10 +82,7 @@
         "name": "Lernzeit der Vorwoche"
       },
       "screen_share": {
-        "name": "Bildschirmzeitanteil"
-      },
-      "screen_minutes": {
-        "name": "Zugewiesene Bildschirmzeit"
+        "name": "Anteil gelernt"
       }
     }
   }

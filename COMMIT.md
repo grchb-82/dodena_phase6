@@ -1,7 +1,7 @@
 # Commit title
 
-Add DODENA phase6 0.1.0 with weekly screen-time allocation
+Add per-book practice limits to DODENA phase6 0.1.1
 
 # Commit note
 
-Connect Home Assistant to phase6 family reports and expose learning activity and review forecasts by child and vocabulary collection. Calculate screen-time shares for the last completed calendar week and distribute an optional family minute budget.
+Expose the weekly result as Learning share and retire the shared minutes setting and sensor. Allow each vocabulary collection to cap its daily recommendations, including the forecast, while retaining lower recommendations from phase6.

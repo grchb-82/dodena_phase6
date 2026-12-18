@@ -2,12 +2,40 @@
 
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .client import Phase6Client
+from .const import CONFIG_ENTRY_MINOR_VERSION, DOMAIN
 from .coordinator import Phase6ConfigEntry, Phase6Coordinator
 
 PLATFORMS = [Platform.SENSOR]
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: Phase6ConfigEntry) -> bool:
+    """Retire the minute allocation sensor created by version 0.1.0."""
+    if entry.version != 1:
+        return False
+    if entry.minor_version < CONFIG_ENTRY_MINOR_VERSION:
+        registry = entity_registry.async_get(hass)
+        for entity in entity_registry.async_entries_for_config_entry(
+            registry, entry.entry_id
+        ):
+            identity = entity.unique_id.split("/")
+            if (
+                entity.domain == "sensor"
+                and entity.platform == DOMAIN
+                and len(identity) == 3
+                and identity[0] == entry.entry_id
+                and identity[2] == "screen_minutes"
+            ):
+                registry.async_remove(entity.entity_id)
+        options = dict(entry.options)
+        options.pop("weekly_budget_minutes", None)
+        hass.config_entries.async_update_entry(
+            entry, minor_version=CONFIG_ENTRY_MINOR_VERSION, options=options
+        )
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: Phase6ConfigEntry) -> bool:

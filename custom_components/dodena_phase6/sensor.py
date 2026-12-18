@@ -95,12 +95,6 @@ WEEK_SENSORS = (
         native_unit_of_measurement=PERCENTAGE,
         suggested_display_precision=1,
     ),
-    SensorEntityDescription(
-        key="screen_minutes",
-        translation_key="screen_minutes",
-        device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-    ),
 )
 
 
@@ -262,14 +256,8 @@ class WeeklySensor(Phase6Sensor):
             return week.practice_days
         if key == "weekly_minutes":
             return round(week.seconds / 60, 2)
-        allocation = self._snapshot.allocation.get(self._learner_id)
-        if allocation is None:
-            return None
-        return (
-            allocation.share_tenths / 10
-            if key == "screen_share"
-            else allocation.minutes
-        )
+        share = self._snapshot.screen_shares.get(self._learner_id)
+        return share / 10 if share is not None else None
 
     @property
     def extra_state_attributes(self) -> dict | None:

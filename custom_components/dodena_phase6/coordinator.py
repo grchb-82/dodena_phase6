@@ -1,7 +1,7 @@
 """Fetch family data and calculate the weekly screen-time allocation."""
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from aiohttp import ClientSession
@@ -12,7 +12,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .client import AuthenticationError, Phase6Client, Phase6Error, ReportUnavailable
-from .const import CONF_WEEKLY_BUDGET, DOMAIN
+from .const import CONF_BOOK_LIMITS, DOMAIN, book_option_key
 from .models import (
     Activity,
     Book,
@@ -23,7 +23,7 @@ from .models import (
     parse_family,
     parse_forecast,
 )
-from .weekly import Allocation, WeeklyActivity, allocate, evaluate_week, previous_week
+from .weekly import WeeklyActivity, calculate_shares, evaluate_week, previous_week
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,7 +53,7 @@ class FamilySnapshot:
     learners: dict[str, LearnerSnapshot]
     week_start: date
     week_end: date
-    allocation: dict[str, Allocation]
+    screen_shares: dict[str, int]
 
 
 class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
@@ -90,6 +90,7 @@ class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
         today = dt_util.now().date()
         days = previous_week(today)
         account_id = self._entry.unique_id or await self._client.account_id()
+        book_limits = self._entry.options.get(CONF_BOOK_LIMITS, {})
         learners = {}
         for learner in parse_family(await self._client.family(account_id)):
             reports = []
@@ -97,17 +98,26 @@ class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
             for book in parse_books(await self._client.books(learner.id)):
                 activity, forecast = await self._fetch_book(learner, book)
                 reports.append(activity)
+                limit = book_limits.get(book_option_key(book.key))
+                if limit is not None:
+                    book = replace(
+                        book,
+                        recommended_today=_capped(book.recommended_today, limit),
+                        recommended_tomorrow=_capped(book.recommended_tomorrow, limit),
+                    )
+                    forecast = {
+                        day: replace(row, recommended=min(row.recommended, limit))
+                        for day, row in forecast.items()
+                    }
                 books[book.key] = BookSnapshot(book, activity.get(today), forecast)
             learners[learner.id] = LearnerSnapshot(
                 learner, books, evaluate_week(days, reports)
             )
 
-        budget = self._entry.options.get(CONF_WEEKLY_BUDGET)
-        allocation = allocate(
-            {learner_id: result.weekly for learner_id, result in learners.items()},
-            budget,
+        shares = calculate_shares(
+            {learner_id: result.weekly for learner_id, result in learners.items()}
         )
-        return FamilySnapshot(learners, days[0], days[-1], allocation)
+        return FamilySnapshot(learners, days[0], days[-1], shares)
 
     async def _fetch_book(
         self, learner: Learner, book: Book
@@ -128,3 +138,7 @@ class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
 
 
 Phase6ConfigEntry = ConfigEntry[Phase6Coordinator]
+
+
+def _capped(value: int | None, limit: int) -> int | None:
+    return min(value, limit) if value is not None else None

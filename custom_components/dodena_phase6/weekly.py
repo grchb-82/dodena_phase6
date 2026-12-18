@@ -1,4 +1,4 @@
-"""Evaluate the last completed calendar week and distribute its reward budget."""
+"""Evaluate the last completed calendar week and calculate screen-time shares."""
 
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -16,14 +16,6 @@ class WeeklyActivity:
     new: int
     seconds: int
     complete: bool
-
-
-@dataclass(frozen=True)
-class Allocation:
-    """The share in tenths of a percent and optional whole minutes."""
-
-    share_tenths: int
-    minutes: int | None
 
 
 def previous_week(today: date) -> tuple[date, ...]:
@@ -54,33 +46,21 @@ def evaluate_week(
     return WeeklyActivity(len(practiced), regular, test, new, seconds, complete)
 
 
-def _distribute(weights: dict[str, int], units: int) -> dict[str, int]:
-    """Use largest remainders with a stable tie break."""
-    total = sum(weights.values())
-    quotients = {
-        profile: divmod(weight * units, total) for profile, weight in weights.items()
-    }
-    allocated = {profile: quotient for profile, (quotient, _) in quotients.items()}
-    order = sorted(weights, key=lambda profile: (-quotients[profile][1], profile))
-    for profile in order[: units - sum(allocated.values())]:
-        allocated[profile] += 1
-    return allocated
-
-
-def allocate(
-    activities: dict[str, WeeklyActivity], budget_minutes: int | None
-) -> dict[str, Allocation]:
-    """Allocate only when coverage is complete and there are practice days."""
+def calculate_shares(activities: dict[str, WeeklyActivity]) -> dict[str, int]:
+    """Return tenths of a percent, using largest remainders for rounding."""
     if not all(activity.complete for activity in activities.values()):
         return {}
     weights = {
         profile: activity.practice_days for profile, activity in activities.items()
     }
-    if not sum(weights.values()):
+    total = sum(weights.values())
+    if not total:
         return {}
-    shares = _distribute(weights, 1000)
-    minutes = {} if budget_minutes is None else _distribute(weights, budget_minutes)
-    return {
-        profile: Allocation(share, minutes.get(profile))
-        for profile, share in shares.items()
+    quotients = {
+        profile: divmod(weight * 1000, total) for profile, weight in weights.items()
     }
+    shares = {profile: quotient for profile, (quotient, _) in quotients.items()}
+    order = sorted(weights, key=lambda profile: (-quotients[profile][1], profile))
+    for profile in order[: 1000 - sum(shares.values())]:
+        shares[profile] += 1
+    return shares
