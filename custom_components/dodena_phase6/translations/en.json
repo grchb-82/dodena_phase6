@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your phase6 account",
+        "description": "Sign in with the parent account that can view your family reports.",
+        "data": {
+          "username": "Username or email",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect your phase6 account",
+        "description": "Sign in again with the same phase6 parent account.",
+        "data": {
+          "username": "Username or email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "phase6 rejected the sign-in or requires an interactive sign-in step.",
+      "cannot_connect": "Could not connect to phase6."
+    },
+    "abort": {
+      "already_configured": "This phase6 account is already set up.",
+      "unique_id_mismatch": "Use the same phase6 account for reauthentication.",
+      "reauth_successful": "Your phase6 account has been reconnected."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Weekly screen-time budget",
+        "description": "Enter your shared family budget in minutes. Leave the field empty to calculate percentages alone.",
+        "data": {
+          "weekly_budget_minutes": "Family budget in minutes"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "due": {
+        "name": "{book} cards due"
+      },
+      "open": {
+        "name": "{book} cards still open"
+      },
+      "recommended_today": {
+        "name": "{book} recommended today"
+      },
+      "recommended_tomorrow": {
+        "name": "{book} recommended tomorrow"
+      },
+      "regular_today": {
+        "name": "{book} cards reviewed today"
+      },
+      "minutes_today": {
+        "name": "{book} learning time today"
+      },
+      "last_practiced": {
+        "name": "{book} last practiced"
+      },
+      "forecast": {
+        "name": "{book} recommended cards forecast"
+      },
+      "practice_days": {
+        "name": "Practice days last week"
+      },
+      "weekly_minutes": {
+        "name": "Learning time last week"
+      },
+      "screen_share": {
+        "name": "Screen time share"
+      },
+      "screen_minutes": {
+        "name": "Screen time allocation"
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "phase6-Konto verbinden",
+        "description": "Melde dich mit dem Elternkonto an, das die Familienreports einsehen kann.",
+        "data": {
+          "username": "Benutzername oder E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "phase6-Konto erneut verbinden",
+        "description": "Melde dich erneut mit demselben phase6-Elternkonto an.",
+        "data": {
+          "username": "Benutzername oder E-Mail",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "phase6 hat die Anmeldung abgelehnt oder verlangt einen interaktiven Anmeldeschritt.",
+      "cannot_connect": "Die Verbindung zu phase6 konnte nicht hergestellt werden."
+    },
+    "abort": {
+      "already_configured": "Dieses phase6-Konto ist bereits eingerichtet.",
+      "unique_id_mismatch": "Verwende für die erneute Anmeldung dasselbe phase6-Konto.",
+      "reauth_successful": "Dein phase6-Konto ist wieder verbunden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wöchentliches Bildschirmzeitbudget",
+        "description": "Gib das gemeinsame Familienbudget in Minuten ein. Für die reine Prozentverteilung kannst du das Feld leer lassen.",
+        "data": {
+          "weekly_budget_minutes": "Familienbudget in Minuten"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "due": {
+        "name": "{book} fällige Karten"
+      },
+      "open": {
+        "name": "{book} offene Karten"
+      },
+      "recommended_today": {
+        "name": "{book} heute empfohlen"
+      },
+      "recommended_tomorrow": {
+        "name": "{book} morgen empfohlen"
+      },
+      "regular_today": {
+        "name": "{book} heute regulär gelernt"
+      },
+      "minutes_today": {
+        "name": "{book} Lernzeit heute"
+      },
+      "last_practiced": {
+        "name": "{book} zuletzt geübt"
+      },
+      "forecast": {
+        "name": "{book} empfohlene Karten im Ausblick"
+      },
+      "practice_days": {
+        "name": "Lerntage der Vorwoche"
+      },
+      "weekly_minutes": {
+        "name": "Lernzeit der Vorwoche"
+      },
+      "screen_share": {
+        "name": "Bildschirmzeitanteil"
+      },
+      "screen_minutes": {
+        "name": "Zugewiesene Bildschirmzeit"
+      }
+    }
+  }
+}

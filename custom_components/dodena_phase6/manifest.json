@@ -1,0 +1,11 @@
+{
+  "domain": "dodena_phase6",
+  "name": "DODENA phase6",
+  "codeowners": ["@grchb-82"],
+  "config_flow": true,
+  "documentation": "https://github.com/grchb-82/dodena_phase6",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/grchb-82/dodena_phase6/issues",
+  "version": "0.1.0"
+}
