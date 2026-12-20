@@ -10,7 +10,11 @@ DODENA phase6 brings the learning activity of children in a phase6 family into H
 
 Home Assistant Core 2026.1.3 or later is required. The integration uses the same phase6 web service as the browser and depends on its sign-in flow and endpoints.
 
-For an update from 0.1.1, copy the changed files over the existing integration files before restarting Home Assistant.
+For an update from 0.1.2, copy the changed files over the existing integration files before restarting Home Assistant.
+
+## Branding
+
+Starting with Home Assistant 2026.3, the integration overview uses the circular DODENA phase6 icon. Device detail pages use the wider DODENA wordmark, with a variant for dark mode. Home Assistant loads these files from the integration's local `brand/` directory.
 
 ## Learning data
 

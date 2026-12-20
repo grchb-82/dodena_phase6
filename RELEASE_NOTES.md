@@ -1,5 +1,5 @@
-# DODENA phase6 0.1.2
+# DODENA phase6 0.1.3
 
-- Show a daily learning percentage for each vocabulary collection with historical goals and review counts in the sensor attributes.
-- Calculate each day's goal from the lower of the due card count and configured collection limit. Review progress reaches 100% once the goal is met.
-- Base the previous-week percentage on each child's own goals and credited reviews across collections. The weekly entity keeps its ID for existing automations.
+- Add the circular red and white DODENA phase6 icon to the integration overview.
+- Show the DODENA wordmark on device detail pages, with variants for light and dark themes.
+- Include high-resolution images for Home Assistant's local branding support, available from Home Assistant 2026.3.

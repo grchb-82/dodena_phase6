@@ -1,7 +1,7 @@
 # Commit title
 
-Calculate learning progress against daily vocabulary targets
+Add local branding for DODENA phase6 0.1.3
 
 # Commit note
 
-Measure daily progress per vocabulary collection using regularly reviewed cards and the lower of the due count and configured limit. Calculate each child's previous-week completion from their own collection targets and credited reviews for use in Family Link.
+Use the circular phase6 icon in the integration overview and the DODENA wordmark on device detail pages. Include light and dark wordmarks and high-resolution assets.
