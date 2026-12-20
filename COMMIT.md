@@ -1,7 +1,7 @@
 # Commit title
 
-Add local branding for DODENA phase6 0.1.3
+Expose a local learning snapshot in DODENA phase6 0.1.4
 
 # Commit note
 
-Use the circular phase6 icon in the integration overview and the DODENA wordmark on device detail pages. Include light and dark wordmarks and high-resolution assets.
+Provide a versioned, read-only interface for cached learner, collection, daily activity, forecast and previous-week data. Reject stale or unavailable snapshots and retain individual learning targets for downstream learning planning.

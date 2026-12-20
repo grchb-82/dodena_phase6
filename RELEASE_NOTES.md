@@ -1,5 +1,5 @@
-# DODENA phase6 0.1.3
+# DODENA phase6 0.1.4
 
-- Add the circular red and white DODENA phase6 icon to the integration overview.
-- Show the DODENA wordmark on device detail pages, with variants for light and dark themes.
-- Include high-resolution images for Home Assistant's local branding support, available from Home Assistant 2026.3.
+- Add a local learning data interface for other Home Assistant integrations, including MATHEMARCH.
+- Provide dated practice duration, review counts, targets, forecasts and previous-week completion with stable profile and collection identifiers.
+- Return unavailable data when a snapshot is stale or the account cannot provide a current update.

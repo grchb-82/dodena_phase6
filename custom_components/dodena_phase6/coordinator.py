@@ -1,8 +1,8 @@
 """Fetch family data and calculate daily and weekly learning progress."""
 
 import logging
-from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, timedelta
 
 from aiohttp import ClientSession
 from homeassistant.config_entries import ConfigEntry
@@ -65,6 +65,7 @@ class FamilySnapshot:
     learners: dict[str, LearnerSnapshot]
     week_start: date
     week_end: date
+    observed_at: datetime = field(compare=False)
 
 
 class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
@@ -98,7 +99,8 @@ class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
             raise UpdateFailed(str(err)) from None
 
     async def _fetch_family(self) -> FamilySnapshot:
-        today = dt_util.now().date()
+        observed_at = dt_util.now()
+        today = observed_at.date()
         days = previous_week(today)
         account_id = self._entry.unique_id or await self._client.account_id()
         book_limits = self._entry.options.get(CONF_BOOK_LIMITS, {})
@@ -127,7 +129,7 @@ class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
                 ),
             )
 
-        return FamilySnapshot(learners, days[0], days[-1])
+        return FamilySnapshot(learners, days[0], days[-1], observed_at)
 
     async def _fetch_book(
         self, learner: Learner, book: Book
