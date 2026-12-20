@@ -82,7 +82,10 @@
         "name": "Lernzeit der Vorwoche"
       },
       "screen_share": {
-        "name": "Anteil gelernt"
+        "name": "Anteil gelernt Vorwoche"
+      },
+      "learned_share_today": {
+        "name": "{book} Anteil gelernt heute"
       }
     }
   }

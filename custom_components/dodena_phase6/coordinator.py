@@ -1,4 +1,4 @@
-"""Fetch family data and calculate the weekly screen-time allocation."""
+"""Fetch family data and calculate daily and weekly learning progress."""
 
 import logging
 from dataclasses import dataclass, replace
@@ -17,24 +17,36 @@ from .models import (
     Activity,
     Book,
     Learner,
+    LearningProgress,
     Prediction,
     parse_activity,
     parse_books,
     parse_family,
     parse_forecast,
 )
-from .weekly import WeeklyActivity, calculate_shares, evaluate_week, previous_week
+from .weekly import WeeklyActivity, evaluate_week, previous_week
 
 _LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
 class BookSnapshot:
-    """Collection details shown today and in the forecast."""
+    """Collection activity, forecast and configured review cap."""
 
     book: Book
-    today: Activity | None
+    current_day: date
+    activity: dict[date, Activity]
     forecast: dict[date, Prediction]
+    daily_limit: int | None
+
+    @property
+    def today(self) -> Activity | None:
+        return self.activity.get(self.current_day)
+
+    @property
+    def today_progress(self) -> LearningProgress | None:
+        activity = self.today
+        return activity.progress(self.daily_limit) if activity is not None else None
 
 
 @dataclass(frozen=True)
@@ -53,7 +65,6 @@ class FamilySnapshot:
     learners: dict[str, LearnerSnapshot]
     week_start: date
     week_end: date
-    screen_shares: dict[str, int]
 
 
 class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
@@ -93,11 +104,9 @@ class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
         book_limits = self._entry.options.get(CONF_BOOK_LIMITS, {})
         learners = {}
         for learner in parse_family(await self._client.family(account_id)):
-            reports = []
             books = {}
             for book in parse_books(await self._client.books(learner.id)):
                 activity, forecast = await self._fetch_book(learner, book)
-                reports.append(activity)
                 limit = book_limits.get(book_option_key(book.key))
                 if limit is not None:
                     book = replace(
@@ -109,15 +118,16 @@ class Phase6Coordinator(DataUpdateCoordinator[FamilySnapshot]):
                         day: replace(row, recommended=min(row.recommended, limit))
                         for day, row in forecast.items()
                     }
-                books[book.key] = BookSnapshot(book, activity.get(today), forecast)
+                books[book.key] = BookSnapshot(book, today, activity, forecast, limit)
             learners[learner.id] = LearnerSnapshot(
-                learner, books, evaluate_week(days, reports)
+                learner,
+                books,
+                evaluate_week(
+                    days, [(book.activity, book.daily_limit) for book in books.values()]
+                ),
             )
 
-        shares = calculate_shares(
-            {learner_id: result.weekly for learner_id, result in learners.items()}
-        )
-        return FamilySnapshot(learners, days[0], days[-1], shares)
+        return FamilySnapshot(learners, days[0], days[-1])
 
     async def _fetch_book(
         self, learner: Learner, book: Book

@@ -10,7 +10,7 @@ DODENA phase6 brings the learning activity of children in a phase6 family into H
 
 Home Assistant Core 2026.1.3 or later is required. The integration uses the same phase6 web service as the browser and depends on its sign-in flow and endpoints.
 
-For an update from 0.1.0, copy the changed files over the existing integration files before restarting Home Assistant.
+For an update from 0.1.1, copy the changed files over the existing integration files before restarting Home Assistant.
 
 ## Learning data
 
@@ -22,8 +22,14 @@ The integration checks phase6 once an hour. A report that the account cannot vie
 
 In **Configure**, select a vocabulary collection and enter its maximum cards per day. Today's, tomorrow's and forecast recommendations use the lower of this maximum and the number returned by phase6. A zero limit sets recommendations to zero. Clear the field to use the phase6 recommendations. The due and open counters report the actual card counts.
 
-## Weekly learning share
+## Daily learning progress
 
-The calculation uses the last completed Monday–Sunday week in Home Assistant's local time zone. Each child earns one point per day with at least one regular review, test exercise or new card across all collections. The weekly learning sensors also report total practice time and regular, test and new card counts.
+Each collection reports today's completion percentage. The target is the smaller of the due card count and the configured daily limit. Collections without a limit use the due card count. The percentage counts regularly reviewed cards up to the target. A zero target leaves the percentage unknown.
 
-Each child's learning share is their points divided by the combined family points. The shares add to 100.0% when a distribution is available. If a family report is incomplete or there are no practice days, the learning share remains unknown.
+The sensor's `days` attribute includes the date, target, regularly reviewed cards and percentage for each available activity date. Historical percentages use the collection's current limit.
+
+## Weekly learning progress
+
+Each child's **Share learned last week** sensor summarizes the preceding Monday through Sunday in Home Assistant's local time zone. Its percentage divides credited reviews by the sum of the child's daily collection targets. Reviews beyond an individual collection's daily target contribute up to that target. Missing activity for the child or an empty weekly target leaves the percentage unknown.
+
+Use this weekly sensor for the Monday Family Link automation. The `week_start` attribute distinguishes the weekly sensor from daily collection sensors.

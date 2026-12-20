@@ -1,7 +1,7 @@
 # Commit title
 
-Add per-book practice limits to DODENA phase6 0.1.1
+Calculate learning progress against daily vocabulary targets
 
 # Commit note
 
-Expose the weekly result as Learning share and retire the shared minutes setting and sensor. Allow each vocabulary collection to cap its daily recommendations, including the forecast, while retaining lower recommendations from phase6.
+Measure daily progress per vocabulary collection using regularly reviewed cards and the lower of the due count and configured limit. Calculate each child's previous-week completion from their own collection targets and credited reviews for use in Family Link.

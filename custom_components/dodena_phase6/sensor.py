@@ -58,6 +58,15 @@ BOOK_SENSORS = (
         value=lambda data: data.today.regular if data.today else None,
     ),
     BookSensorDescription(
+        key="learned_share_today",
+        translation_key="learned_share_today",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=1,
+        value=lambda data: (
+            progress.percent if (progress := data.today_progress) else None
+        ),
+    ),
+    BookSensorDescription(
         key="minutes_today",
         translation_key="minutes_today",
         device_class=SensorDeviceClass.DURATION,
@@ -210,8 +219,29 @@ class BookSensor(Phase6Sensor):
 
     @property
     def extra_state_attributes(self) -> dict | None:
-        """Expose date-level forecast values for dashboard templates."""
-        if self.entity_description.key != "forecast" or not (book := self._book):
+        """Expose dated progress and forecasts for dashboard templates."""
+        if not (book := self._book):
+            return None
+        if self.entity_description.key == "learned_share_today":
+            today = book.today_progress
+            days = []
+            for day, activity in sorted(book.activity.items()):
+                progress = activity.progress(book.daily_limit)
+                days.append(
+                    {
+                        "date": day.isoformat(),
+                        "target": progress.target,
+                        "learned": progress.learned,
+                        "percent": progress.percent,
+                    }
+                )
+            return {
+                "date": book.current_day.isoformat(),
+                "target_cards": today.target if today is not None else None,
+                "learned_cards": today.learned if today is not None else None,
+                "days": days,
+            }
+        if self.entity_description.key != "forecast":
             return None
         return {
             "days": [
@@ -226,7 +256,7 @@ class BookSensor(Phase6Sensor):
 
 
 class WeeklySensor(Phase6Sensor):
-    """A weekly learning or screen-time result for one profile."""
+    """A weekly learning result for one profile."""
 
     def __init__(
         self,
@@ -256,8 +286,7 @@ class WeeklySensor(Phase6Sensor):
             return week.practice_days
         if key == "weekly_minutes":
             return round(week.seconds / 60, 2)
-        share = self._snapshot.screen_shares.get(self._learner_id)
-        return share / 10 if share is not None else None
+        return week.progress.percent
 
     @property
     def extra_state_attributes(self) -> dict | None:
@@ -276,4 +305,6 @@ class WeeklySensor(Phase6Sensor):
             "regular_cards": week.regular if week.complete else None,
             "test_cards": week.test if week.complete else None,
             "new_cards": week.new if week.complete else None,
+            "target_cards": week.progress.target if week.complete else None,
+            "credited_cards": week.progress.credited if week.complete else None,
         }

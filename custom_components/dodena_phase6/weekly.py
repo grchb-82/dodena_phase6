@@ -1,9 +1,9 @@
-"""Evaluate the last completed calendar week and calculate screen-time shares."""
+"""Evaluate learning activity and target completion over the previous week."""
 
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from .models import Activity
+from .models import Activity, LearningProgress
 
 
 @dataclass(frozen=True)
@@ -16,6 +16,7 @@ class WeeklyActivity:
     new: int
     seconds: int
     complete: bool
+    progress: LearningProgress
 
 
 def previous_week(today: date) -> tuple[date, ...]:
@@ -25,13 +26,14 @@ def previous_week(today: date) -> tuple[date, ...]:
 
 
 def evaluate_week(
-    days: tuple[date, ...], reports: list[dict[date, Activity]]
+    days: tuple[date, ...], reports: list[tuple[dict[date, Activity], int | None]]
 ) -> WeeklyActivity:
-    """Count each practice day once across all of a learner's collections."""
+    """Sum target and credited reviews across book days with complete coverage."""
     practiced = set()
     regular = test = new = seconds = 0
+    target = credited = 0
     complete = True
-    for report in reports:
+    for report, daily_limit in reports:
         for day in days:
             activity = report.get(day)
             if activity is None:
@@ -43,24 +45,15 @@ def evaluate_week(
             test += activity.test
             new += activity.new
             seconds += activity.seconds
-    return WeeklyActivity(len(practiced), regular, test, new, seconds, complete)
-
-
-def calculate_shares(activities: dict[str, WeeklyActivity]) -> dict[str, int]:
-    """Return tenths of a percent, using largest remainders for rounding."""
-    if not all(activity.complete for activity in activities.values()):
-        return {}
-    weights = {
-        profile: activity.practice_days for profile, activity in activities.items()
-    }
-    total = sum(weights.values())
-    if not total:
-        return {}
-    quotients = {
-        profile: divmod(weight * 1000, total) for profile, weight in weights.items()
-    }
-    shares = {profile: quotient for profile, (quotient, _) in quotients.items()}
-    order = sorted(weights, key=lambda profile: (-quotients[profile][1], profile))
-    for profile in order[: 1000 - sum(shares.values())]:
-        shares[profile] += 1
-    return shares
+            progress = activity.progress(daily_limit)
+            target += progress.target
+            credited += progress.credited
+    return WeeklyActivity(
+        len(practiced),
+        regular,
+        test,
+        new,
+        seconds,
+        complete,
+        LearningProgress(target, credited),
+    )

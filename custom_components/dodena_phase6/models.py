@@ -31,6 +31,24 @@ class Learner:
 
 
 @dataclass(frozen=True)
+class LearningProgress:
+    """Regular cards learned toward a vocabulary target."""
+
+    target: int
+    learned: int
+
+    @property
+    def credited(self) -> int:
+        """Count work toward the target only."""
+        return min(self.learned, self.target)
+
+    @property
+    def percent(self) -> float | None:
+        """Return the completion percentage when there is a target."""
+        return round(100 * self.credited / self.target, 1) if self.target else None
+
+
+@dataclass(frozen=True)
 class Activity:
     """One day of activity with raw learning duration in seconds."""
 
@@ -44,6 +62,11 @@ class Activity:
     @property
     def practiced(self) -> bool:
         return self.regular + self.test + self.new > 0
+
+    def progress(self, daily_limit: int | None) -> LearningProgress:
+        """Measure regular reviews against the due cards and optional cap."""
+        target = self.due if daily_limit is None else min(self.due, daily_limit)
+        return LearningProgress(target, self.regular)
 
 
 @dataclass(frozen=True)

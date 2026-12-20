@@ -82,7 +82,10 @@
         "name": "Learning time last week"
       },
       "screen_share": {
-        "name": "Learning share"
+        "name": "Share learned last week"
+      },
+      "learned_share_today": {
+        "name": "{book} Share learned today"
       }
     }
   }

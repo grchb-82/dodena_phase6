@@ -7,5 +7,5 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/grchb-82/dodena_phase6/issues",
-  "version": "0.1.1"
+  "version": "0.1.2"
 }
